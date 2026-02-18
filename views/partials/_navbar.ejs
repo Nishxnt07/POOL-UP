@@ -1,0 +1,38 @@
+<nav class="navbar">
+    <div class="container">
+        <div class="navbar-brand">
+            <a href="/">
+                <i class="fas fa-car-side"></i>
+                <span>PoolUp</span>
+            </a>
+        </div>
+        
+        <ul class="navbar-nav">
+            <li><a href="/rides/search"><i class="fas fa-search"></i> Find Rides</a></li>
+            
+            <% if (user) { %>
+                <% if (user.role === 'driver' || user.role === 'both') { %>
+                    <li><a href="/rides/new"><i class="fas fa-plus-circle"></i> Create Ride</a></li>
+                    <li><a href="/dashboard/driver"><i class="fas fa-tachometer-alt"></i> Driver Dashboard</a></li>
+                <% } %>
+                <% if (user.role === 'rider' || user.role === 'both') { %>
+                    <li><a href="/dashboard/rider"><i class="fas fa-user"></i> Rider Dashboard</a></li>
+                    <li><a href="/bookings/my"><i class="fas fa-calendar-check"></i> My Bookings</a></li>
+                <% } %>
+                <li><a href="/profile"><i class="fas fa-user-circle"></i> Profile</a></li>
+                <li>
+                    <form action="/auth/logout" method="POST" class="inline-form">
+                        <button type="submit" class="btn-link">Logout</button>
+                    </form>
+                </li>
+            <% } else { %>
+                <li><a href="/auth/login"><i class="fas fa-sign-in-alt"></i> Login</a></li>
+                <li><a href="/auth/signup" class="btn btn-primary">Sign Up</a></li>
+            <% } %>
+        </ul>
+    </div>
+</nav>
+
+
+
+

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title || 'Driver Dashboard - PoolUp' %></title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <%- include('../partials/_navbar') %>
+    
+    <main class="main-content">
+        <%- include('../partials/_flashMessages') %>
+        
+        <div class="container">
+            <h1><i class="fas fa-tachometer-alt"></i> Driver Dashboard</h1>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <i class="fas fa-car"></i>
+                    <h3><%= stats.totalRides %></h3>
+                    <p>Total Rides</p>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-check-circle"></i>
+                    <h3><%= stats.completedRides %></h3>
+                    <p>Completed</p>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-star"></i>
+                    <h3><%= stats.reliabilityScore.toFixed(1) %></h3>
+                    <p>Reliability Score</p>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-leaf"></i>
+                    <h3><%= stats.co2Saved.toFixed(1) %> kg</h3>
+                    <p>CO₂ Saved (This Month)</p>
+                </div>
+            </div>
+            
+            <% if (pendingBookings && pendingBookings.length > 0) { %>
+                <section class="pending-bookings">
+                    <h2>Pending Bookings</h2>
+                    <div class="bookings-list">
+                        <% pendingBookings.forEach(booking => { %>
+                            <div class="booking-card">
+                                <div class="booking-header">
+                                    <h3><%= booking.ride.origin %> → <%= booking.ride.destination %></h3>
+                                    <span class="badge badge-warning">Pending</span>
+                                </div>
+                                <p><i class="fas fa-user"></i> Rider: <%= booking.rider.name %></p>
+                                <p><i class="fas fa-chair"></i> <%= booking.seatsBooked %> seat(s)</p>
+                                <p><i class="fas fa-rupee-sign"></i> ₹<%= booking.totalFare %></p>
+                                <div class="booking-actions">
+                                    <form action="/bookings/<%= booking._id %>/confirm" method="POST" class="inline-form">
+                                        <button type="submit" class="btn btn-success">Confirm</button>
+                                    </form>
+                                    <a href="/bookings/<%= booking._id %>" class="btn btn-outline">View</a>
+                                </div>
+                            </div>
+                        <% }); %>
+                    </div>
+                </section>
+            <% } %>
+            
+            <section class="upcoming-rides">
+                <h2>Upcoming Rides</h2>
+                <% if (upcomingRides && upcomingRides.length > 0) { %>
+                    <div class="rides-list">
+                        <% upcomingRides.forEach(ride => { %>
+                            <div class="ride-card">
+                                <h3><%= ride.origin %> → <%= ride.destination %></h3>
+                                <p><i class="fas fa-calendar"></i> <%= new Date(ride.date).toLocaleDateString() %> at <%= ride.time %></p>
+                                <p><i class="fas fa-chair"></i> <%= ride.availableSeats %> seats available</p>
+                                <a href="/rides/<%= ride._id %>" class="btn btn-outline">View</a>
+                            </div>
+                        <% }); %>
+                    </div>
+                <% } else { %>
+                    <p>No upcoming rides. <a href="/rides/new">Create a ride</a></p>
+                <% } %>
+            </section>
+        </div>
+    </main>
+    
+    <%- include('../partials/_footer') %>
+    <script src="/js/main.js"></script>
+</body>
+</html>
+
+
+
+

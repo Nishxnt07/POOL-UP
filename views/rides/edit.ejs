@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title || 'Edit Ride - PoolUp' %></title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <%- include('../partials/_navbar') %>
+    
+    <main class="main-content">
+        <%- include('../partials/_flashMessages') %>
+        
+        <div class="container">
+            <h1><i class="fas fa-edit"></i> Edit Ride</h1>
+            
+            <form action="/rides/<%= ride._id %>/update" method="POST" class="form-card">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="origin">Origin *</label>
+                        <input type="text" id="origin" name="origin" value="<%= ride.origin %>" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="destination">Destination *</label>
+                        <input type="text" id="destination" name="destination" value="<%= ride.destination %>" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="date">Date *</label>
+                        <input type="date" id="date" name="date" value="<%= ride.date.toISOString().split('T')[0] %>" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="time">Time *</label>
+                        <input type="time" id="time" name="time" value="<%= ride.time %>" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="availableSeats">Available Seats *</label>
+                        <input type="number" id="availableSeats" name="availableSeats" min="1" max="10" value="<%= ride.availableSeats %>" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="baseFare">Base Fare (₹) *</label>
+                        <input type="number" id="baseFare" name="baseFare" min="0" step="0.01" value="<%= ride.baseFare %>" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="distanceKm">Distance (km) *</label>
+                        <input type="number" id="distanceKm" name="distanceKm" min="0" step="0.1" value="<%= ride.distanceKm %>" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="routeDescription">Route Description</label>
+                    <textarea id="routeDescription" name="routeDescription" rows="3"><%= ride.routeDescription || '' %></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" name="isMicroTrip" value="true" <%= ride.isMicroTrip ? 'checked' : '' %>>
+                        Mark as micro-trip
+                    </label>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Update Ride</button>
+                    <a href="/rides/<%= ride._id %>" class="btn btn-outline">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </main>
+    
+    <%- include('../partials/_footer') %>
+    <script src="/js/main.js"></script>
+</body>
+</html>
+
+
+
+

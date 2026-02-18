@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title || 'Ride Details - PoolUp' %></title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <%- include('../partials/_navbar') %>
+    
+    <main class="main-content">
+        <%- include('../partials/_flashMessages') %>
+        
+        <div class="container">
+            <div class="ride-details-page">
+                <div class="ride-main">
+                    <h1><%= ride.origin %> → <%= ride.destination %></h1>
+                    
+                    <div class="ride-badges-header">
+                        <% if (ride.isEvRide) { %>
+                            <span class="badge badge-green"><i class="fas fa-leaf"></i> EV Ride</span>
+                        <% } %>
+                        <% if (ride.isMicroTrip) { %>
+                            <span class="badge badge-blue"><i class="fas fa-route"></i> Micro Trip</span>
+                        <% } %>
+                        <% if (ride.driver.greenBadgeLevel !== 'none') { %>
+                            <span class="badge badge-green"><i class="fas fa-certificate"></i> <%= ride.driver.greenBadgeLevel %></span>
+                        <% } %>
+                    </div>
+                    
+                    <div class="ride-info-grid">
+                        <div class="info-item">
+                            <i class="fas fa-calendar"></i>
+                            <div>
+                                <strong>Date</strong>
+                                <p><%= new Date(ride.date).toLocaleDateString() %></p>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-clock"></i>
+                            <div>
+                                <strong>Time</strong>
+                                <p><%= ride.time %></p>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-user"></i>
+                            <div>
+                                <strong>Driver</strong>
+                                <p><%= ride.driver.name %></p>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-star"></i>
+                            <div>
+                                <strong>Reliability</strong>
+                                <p><%= ride.driver.reliabilityScore.toFixed(1) %>/5.0 - <%= reliabilityLabel %></p>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-chair"></i>
+                            <div>
+                                <strong>Available Seats</strong>
+                                <p><%= availableSeatsNow %> of <%= ride.availableSeats %></p>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-route"></i>
+                            <div>
+                                <strong>Distance</strong>
+                                <p><%= ride.distanceKm %> km</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <% if (socialMatch && socialMatch.hasMatch) { %>
+                        <div class="social-match-section">
+                            <h3><i class="fas fa-users"></i> Social Match</h3>
+                            <div class="social-tags">
+                                <% socialMatch.tags.forEach(tag => { %>
+                                    <span class="tag tag-social"><i class="fas fa-check"></i> <%= tag %></span>
+                                <% }); %>
+                            </div>
+                        </div>
+                    <% } %>
+                    
+                    <div class="fare-section">
+                        <h3>
+                            <i class="fas fa-rupee-sign"></i> Fare: ₹<%= ride.finalFarePerSeat %> per seat
+                            <button class="btn-link" onclick="toggleFareBreakdown()">
+                                <i class="fas fa-info-circle"></i> Why this fare?
+                            </button>
+                        </h3>
+                        
+                        <div id="fareBreakdown" class="fare-breakdown" style="display: none;">
+                            <div class="breakdown-item">
+                                <span>Base fare</span>
+                                <span>₹<%= fareBreakdown.baseFare %></span>
+                            </div>
+                            <div class="breakdown-item">
+                                <span>Distance (<%= fareBreakdown.distanceKm %> km)</span>
+                                <span>₹<%= fareBreakdown.distanceComponent %></span>
+                            </div>
+                            <div class="breakdown-item">
+                                <span>Time of day (<%= fareBreakdown.timeOfDayLabel %>)</span>
+                                <span><%= (fareBreakdown.timeOfDayMultiplier * 100).toFixed(0) %>%</span>
+                            </div>
+                            <% if (fareBreakdown.surgeFactor > 1.0) { %>
+                                <div class="breakdown-item">
+                                    <span>Surge factor</span>
+                                    <span><%= (fareBreakdown.surgeFactor * 100).toFixed(0) %>%</span>
+                                </div>
+                            <% } %>
+                            <div class="breakdown-item">
+                                <span>Platform fee</span>
+                                <span>₹<%= fareBreakdown.platformFeePerSeat %> per seat</span>
+                            </div>
+                            <div class="breakdown-item breakdown-total">
+                                <span><strong>Final fare per seat</strong></span>
+                                <span><strong>₹<%= fareBreakdown.farePerSeat %></strong></span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <% if (ride.driver.vehicleDetails && ride.driver.vehicleDetails.make) { %>
+                        <div class="vehicle-section">
+                            <h3><i class="fas fa-car"></i> Vehicle</h3>
+                            <p><%= ride.driver.vehicleDetails.make %> <%= ride.driver.vehicleDetails.model %></p>
+                            <p>Fuel: <%= ride.driver.vehicleDetails.fuelType %></p>
+                        </div>
+                    <% } %>
+                    
+                    <% if (user && user._id.toString() !== ride.driver._id.toString() && !userBooking && availableSeatsNow > 0) { %>
+                        <div class="booking-section">
+                            <h3>Book This Ride</h3>
+                            <form action="/rides/<%= ride._id %>/book" method="POST">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="seatsBooked">Number of Seats</label>
+                                        <input type="number" id="seatsBooked" name="seatsBooked" min="1" max="<%= availableSeatsNow %>" value="1" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="message">Message (Optional)</label>
+                                        <input type="text" id="message" name="message" placeholder="e.g., Hi, I also work at XYZ!">
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary">Book Now - ₹<%= (ride.finalFarePerSeat * 1).toFixed(0) %></button>
+                            </form>
+                        </div>
+                    <% } else if (userBooking) { %>
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i> You have already booked this ride.
+                            <a href="/bookings/<%= userBooking._id %>">View Booking</a>
+                        </div>
+                    <% } %>
+                    
+                    <% if (user && user._id.toString() === ride.driver._id.toString()) { %>
+                        <div class="driver-actions">
+                            <a href="/rides/<%= ride._id %>/edit" class="btn btn-outline">Edit Ride</a>
+                            <form action="/rides/<%= ride._id %>/cancel" method="POST" class="inline-form" onsubmit="return confirm('Are you sure you want to cancel this ride? All bookings will be cancelled.')">
+                                <button type="submit" class="btn btn-danger">Cancel Ride</button>
+                            </form>
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <%- include('../partials/_footer') %>
+    <script src="/js/main.js"></script>
+    <script>
+        function toggleFareBreakdown() {
+            const breakdown = document.getElementById('fareBreakdown');
+            breakdown.style.display = breakdown.style.display === 'none' ? 'block' : 'none';
+        }
+    </script>
+</body>
+</html>
+
+
+
+

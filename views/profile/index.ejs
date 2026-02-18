@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title || 'My Profile - PoolUp' %></title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <%- include('../partials/_navbar') %>
+    
+    <main class="main-content">
+        <%- include('../partials/_flashMessages') %>
+        
+        <div class="container">
+            <h1><i class="fas fa-user-circle"></i> My Profile</h1>
+            
+            <div class="profile-section">
+                <form action="/profile" method="POST" class="form-card">
+                    <h2>Basic Information</h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="name">Name *</label>
+                            <input type="text" id="name" name="name" value="<%= user.name %>" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">Phone *</label>
+                            <input type="tel" id="phone" name="phone" value="<%= user.phone %>" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="gender">Gender</label>
+                            <select id="gender" name="gender">
+                                <option value="prefer-not-to-say" <%= user.gender === 'prefer-not-to-say' ? 'selected' : '' %>>Prefer not to say</option>
+                                <option value="male" <%= user.gender === 'male' ? 'selected' : '' %>>Male</option>
+                                <option value="female" <%= user.gender === 'female' ? 'selected' : '' %>>Female</option>
+                                <option value="other" <%= user.gender === 'other' ? 'selected' : '' %>>Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="role">Role</label>
+                            <select id="role" name="role">
+                                <option value="rider" <%= user.role === 'rider' ? 'selected' : '' %>>Rider</option>
+                                <option value="driver" <%= user.role === 'driver' ? 'selected' : '' %>>Driver</option>
+                                <option value="both" <%= user.role === 'both' ? 'selected' : '' %>>Both</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <h2>Social Matching Preferences</h2>
+                    <div class="form-group">
+                        <label for="workplaceOrCollege">Workplace/College</label>
+                        <input type="text" id="workplaceOrCollege" name="workplaceOrCollege" value="<%= user.workplaceOrCollege || '' %>">
+                    </div>
+                    <div class="form-group">
+                        <label for="communityOrArea">Community/Area</label>
+                        <input type="text" id="communityOrArea" name="communityOrArea" value="<%= user.communityOrArea || '' %>">
+                    </div>
+                    <div class="form-group">
+                        <label for="preferredLanguage">Preferred Language</label>
+                        <input type="text" id="preferredLanguage" name="preferredLanguage" value="<%= user.preferredLanguage || 'English' %>">
+                    </div>
+                    
+                    <% if (user.role === 'driver' || user.role === 'both') { %>
+                        <h2>Vehicle Details</h2>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="vehicleMake">Make</label>
+                                <input type="text" id="vehicleMake" name="vehicleMake" value="<%= (user.vehicleDetails && user.vehicleDetails.make) || '' %>">
+                            </div>
+                            <div class="form-group">
+                                <label for="vehicleModel">Model</label>
+                                <input type="text" id="vehicleModel" name="vehicleModel" value="<%= (user.vehicleDetails && user.vehicleDetails.model) || '' %>">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="vehicleNumberPlate">Number Plate</label>
+                                <input type="text" id="vehicleNumberPlate" name="vehicleNumberPlate" value="<%= (user.vehicleDetails && user.vehicleDetails.numberPlate) || '' %>">
+                            </div>
+                            <div class="form-group">
+                                <label for="vehicleFuelType">Fuel Type</label>
+                                <select id="vehicleFuelType" name="vehicleFuelType">
+                                    <option value="">Select</option>
+                                    <option value="EV" <%= (user.vehicleDetails && user.vehicleDetails.fuelType === 'EV') ? 'selected' : '' %>>EV</option>
+                                    <option value="CNG" <%= (user.vehicleDetails && user.vehicleDetails.fuelType === 'CNG') ? 'selected' : '' %>>CNG</option>
+                                    <option value="Petrol" <%= (user.vehicleDetails && user.vehicleDetails.fuelType === 'Petrol') ? 'selected' : '' %>>Petrol</option>
+                                    <option value="Diesel" <%= (user.vehicleDetails && user.vehicleDetails.fuelType === 'Diesel') ? 'selected' : '' %>>Diesel</option>
+                                </select>
+                            </div>
+                        </div>
+                    <% } %>
+                    
+                    <button type="submit" class="btn btn-primary">Update Profile</button>
+                </form>
+                
+                <div class="form-card">
+                    <h2>Change Password</h2>
+                    <form action="/profile/password" method="POST">
+                        <div class="form-group">
+                            <label for="currentPassword">Current Password</label>
+                            <input type="password" id="currentPassword" name="currentPassword" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="newPassword">New Password</label>
+                            <input type="password" id="newPassword" name="newPassword" required minlength="6">
+                        </div>
+                        <div class="form-group">
+                            <label for="confirmPassword">Confirm New Password</label>
+                            <input type="password" id="confirmPassword" name="confirmPassword" required minlength="6">
+                        </div>
+                        <button type="submit" class="btn btn-primary">Change Password</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <%- include('../partials/_footer') %>
+    <script src="/js/main.js"></script>
+</body>
+</html>
+
+
+

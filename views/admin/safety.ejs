@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title || 'Safety Dashboard - PoolUp' %></title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <%- include('../partials/_navbar') %>
+    
+    <main class="main-content">
+        <%- include('../partials/_flashMessages') %>
+        
+        <div class="container">
+            <h1><i class="fas fa-shield-alt"></i> Safety Dashboard</h1>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <h3><%= stats.total || 0 %></h3>
+                    <p>Total Events</p>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-bell"></i>
+                    <h3><%= stats.sos || 0 %></h3>
+                    <p>SOS Triggers</p>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-route"></i>
+                    <h3><%= stats.anomalies || 0 %></h3>
+                    <p>Route Anomalies</p>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <h3><%= stats.high || 0 %></h3>
+                    <p>High Severity</p>
+                </div>
+            </div>
+            
+            <div class="filters">
+                <form action="/admin/safety" method="GET">
+                    <select name="severity">
+                        <option value="">All Severities</option>
+                        <option value="high" <%= filters.severity === 'high' ? 'selected' : '' %>>High</option>
+                        <option value="medium" <%= filters.severity === 'medium' ? 'selected' : '' %>>Medium</option>
+                        <option value="low" <%= filters.severity === 'low' ? 'selected' : '' %>>Low</option>
+                    </select>
+                    <select name="type">
+                        <option value="">All Types</option>
+                        <option value="sos-triggered" <%= filters.type === 'sos-triggered' ? 'selected' : '' %>>SOS</option>
+                        <option value="route-anomaly" <%= filters.type === 'route-anomaly' ? 'selected' : '' %>>Route Anomaly</option>
+                    </select>
+                    <button type="submit" class="btn btn-primary">Filter</button>
+                </form>
+            </div>
+            
+            <div class="events-list">
+                <% if (events && events.length > 0) { %>
+                    <% events.forEach(event => { %>
+                        <div class="event-card">
+                            <div class="event-header">
+                                <h3>
+                                    <% if (event.type === 'sos-triggered') { %>
+                                        <i class="fas fa-bell"></i> SOS Triggered
+                                    <% } else { %>
+                                        <i class="fas fa-route"></i> Route Anomaly
+                                    <% } %>
+                                </h3>
+                                <span class="badge badge-<%= event.severity === 'high' ? 'danger' : event.severity === 'medium' ? 'warning' : 'info' %>">
+                                    <%= event.severity %>
+                                </span>
+                            </div>
+                            <div class="event-info">
+                                <p><i class="fas fa-user"></i> User: <%= event.user.name %> (<%= event.user.email %>)</p>
+                                <p><i class="fas fa-calendar"></i> <%= new Date(event.createdAt).toLocaleString() %></p>
+                                <% if (event.booking && event.booking.ride) { %>
+                                    <p><i class="fas fa-route"></i> Ride: <%= event.booking.ride.origin %> → <%= event.booking.ride.destination %></p>
+                                <% } %>
+                                <p><%= event.description %></p>
+                                <% if (event.guardianNotified) { %>
+                                    <p class="text-success"><i class="fas fa-check"></i> Guardian notified</p>
+                                <% } %>
+                                <% if (event.authoritiesNotified) { %>
+                                    <p class="text-success"><i class="fas fa-check"></i> Authorities notified</p>
+                                <% } %>
+                            </div>
+                        </div>
+                    <% }); %>
+                <% } else { %>
+                    <div class="no-results">
+                        <i class="fas fa-shield-alt"></i>
+                        <h2>No safety events found</h2>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+    </main>
+    
+    <%- include('../partials/_footer') %>
+    <script src="/js/main.js"></script>
+</body>
+</html>
+
+
+
+

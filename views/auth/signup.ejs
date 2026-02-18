@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title || 'Sign Up - PoolUp' %></title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <%- include('../partials/_navbar') %>
+    
+    <main class="main-content">
+        <%- include('../partials/_flashMessages') %>
+        
+        <div class="auth-container">
+            <div class="auth-card">
+                <h1><i class="fas fa-user-plus"></i> Sign Up</h1>
+                <p class="auth-subtitle">Join PoolUp for smart carpooling</p>
+                
+                <% if (errors && errors.length > 0) { %>
+                    <div class="alert alert-error">
+                        <ul>
+                            <% errors.forEach(err => { %>
+                                <li><%= err.msg || err %></li>
+                            <% }); %>
+                        </ul>
+                    </div>
+                <% } %>
+                
+                <form action="/auth/signup" method="POST" class="auth-form">
+                    <div class="form-group">
+                        <label for="name">Full Name *</label>
+                        <input type="text" id="name" name="name" value="<%= formData.name || '' %>" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email">Email *</label>
+                        <input type="email" id="email" name="email" value="<%= formData.email || '' %>" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="phone">Phone Number *</label>
+                        <input type="tel" id="phone" name="phone" value="<%= formData.phone || '' %>" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password">Password *</label>
+                        <input type="password" id="password" name="password" required minlength="6">
+                        <small>Must be at least 6 characters</small>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="gender">Gender</label>
+                            <select id="gender" name="gender">
+                                <option value="prefer-not-to-say">Prefer not to say</option>
+                                <option value="male">Male</option>
+                                <option value="female">Female</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="role">I want to be a</label>
+                            <select id="role" name="role">
+                                <option value="rider">Rider</option>
+                                <option value="driver">Driver</option>
+                                <option value="both">Both</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="workplaceOrCollege">Workplace/College</label>
+                        <input type="text" id="workplaceOrCollege" name="workplaceOrCollege" value="<%= formData.workplaceOrCollege || '' %>" placeholder="e.g., Google, MIT, etc.">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="communityOrArea">Community/Area</label>
+                        <input type="text" id="communityOrArea" name="communityOrArea" value="<%= formData.communityOrArea || '' %>" placeholder="e.g., Green Valley, Sector 5">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="preferredLanguage">Preferred Language</label>
+                        <input type="text" id="preferredLanguage" name="preferredLanguage" value="<%= formData.preferredLanguage || 'English' %>">
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-block">Sign Up</button>
+                </form>
+                
+                <p class="auth-footer">
+                    Already have an account? <a href="/auth/login">Login here</a>
+                </p>
+            </div>
+        </div>
+    </main>
+    
+    <%- include('../partials/_footer') %>
+    <script src="/js/main.js"></script>
+</body>
+</html>

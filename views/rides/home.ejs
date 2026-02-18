@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title || 'PoolUp - Smart Carpooling' %></title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <%- include('../partials/_navbar') %>
+    
+    <main class="main-content">
+        <%- include('../partials/_flashMessages') %>
+        
+        <div class="hero-section">
+            <div class="container">
+                <h1 class="hero-title">PoolUp</h1>
+                <p class="hero-subtitle">Smart, Safe, and Sustainable Carpooling</p>
+                
+                <form action="/rides/search" method="GET" class="search-form">
+                    <div class="search-row">
+                        <div class="form-group">
+                            <label for="origin">From</label>
+                            <input type="text" id="origin" name="origin" placeholder="Origin" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="destination">To</label>
+                            <input type="text" id="destination" name="destination" placeholder="Destination" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="date">Date</label>
+                            <input type="date" id="date" name="date" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-search"></i> Search Rides
+                        </button>
+                    </div>
+                    
+                    <div class="quick-filters">
+                        <label><input type="checkbox" name="microTripOnly" value="true"> Show only micro-trips</label>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div class="container">
+            <section class="features-section">
+                <h2>Why Choose PoolUp?</h2>
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <i class="fas fa-money-bill-wave"></i>
+                        <h3>Cost Transparency</h3>
+                        <p>See exactly how your fare is calculated with detailed breakdown</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-shield-alt"></i>
+                        <h3>Safety First</h3>
+                        <p>SOS features, route anomaly detection, and safety monitoring</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-users"></i>
+                        <h3>Social Matching</h3>
+                        <p>Connect with people from your workplace, community, or language</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-leaf"></i>
+                        <h3>Eco-Friendly</h3>
+                        <p>Reduce your carbon footprint and earn green badges</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-star"></i>
+                        <h3>Reliability Scoring</h3>
+                        <p>Know how reliable your driver or rider is before you book</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-route"></i>
+                        <h3>Hyperlocal Rides</h3>
+                        <p>Perfect for short-distance commutes and micro-trips</p>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Fun Zone - Mini Game Section -->
+            <section class="fun-zone-section">
+                <div class="fun-zone-container">
+                    <div class="fun-zone-header">
+                        <h2><i class="fas fa-gamepad"></i> Fun Zone</h2>
+                        <p class="fun-zone-subtitle">Test your reaction time! Perfect for quick reflexes on the road 🚀</p>
+                        <button class="btn-toggle-game" id="toggleGameBtn" onclick="toggleGame()">
+                            <i class="fas fa-play"></i> Try It Now
+                        </button>
+                    </div>
+                    
+                    <div class="game-container" id="gameContainer" style="display: none;">
+                        <button class="btn-close-game" onclick="closeGame()" aria-label="Close game">
+                            <i class="fas fa-times"></i>
+                        </button>
+                        
+                        <div class="game-content">
+                            <div class="game-instructions" id="gameInstructions">
+                                <h3>⚡ Reaction Time Test</h3>
+                                <p>Click the circle as soon as it turns <strong>green</strong>!</p>
+                                <p class="game-hint">Wait for the red circle to turn green, then click immediately.</p>
+                            </div>
+                            
+                            <div class="game-area">
+                                <div class="reaction-circle" id="reactionCircle" onclick="handleCircleClick()">
+                                    <span class="circle-text" id="circleText">Wait...</span>
+                                </div>
+                            </div>
+                            
+                            <div class="game-stats" id="gameStats" style="display: none;">
+                                <div class="stat-item">
+                                    <span class="stat-label">Your Time:</span>
+                                    <span class="stat-value" id="reactionTime">-</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-label">Best:</span>
+                                    <span class="stat-value" id="bestTime">-</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-label">Attempts:</span>
+                                    <span class="stat-value" id="attemptCount">0</span>
+                                </div>
+                            </div>
+                            
+                            <div class="game-feedback" id="gameFeedback"></div>
+                            
+                            <div class="game-actions">
+                                <button class="btn btn-primary" id="startGameBtn" onclick="startGame()">
+                                    <i class="fas fa-play"></i> Start Test
+                                </button>
+                                <button class="btn btn-outline" id="resetGameBtn" onclick="resetGame()" style="display: none;">
+                                    <i class="fas fa-redo"></i> Try Again
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <% if (rides && rides.length > 0) { %>
+                <section class="upcoming-rides">
+                    <h2>Upcoming Rides</h2>
+                    <div class="rides-grid">
+                        <% rides.forEach(ride => { %>
+                            <div class="ride-card">
+                                <div class="ride-header">
+                                    <h3><%= ride.origin %> → <%= ride.destination %></h3>
+                                    <% if (ride.isEvRide) { %>
+                                        <span class="badge badge-green">EV Ride</span>
+                                    <% } %>
+                                    <% if (ride.isMicroTrip) { %>
+                                        <span class="badge badge-blue">Micro Trip</span>
+                                    <% } %>
+                                </div>
+                                <div class="ride-details">
+                                    <p><i class="fas fa-calendar"></i> <%= new Date(ride.date).toLocaleDateString() %></p>
+                                    <p><i class="fas fa-clock"></i> <%= ride.time %></p>
+                                    <p><i class="fas fa-rupee-sign"></i> ₹<%= ride.finalFarePerSeat %> per seat</p>
+                                    <p><i class="fas fa-chair"></i> <%= ride.availableSeats %> seats available</p>
+                                </div>
+                                <a href="/rides/<%= ride._id %>" class="btn btn-outline">View Details</a>
+                            </div>
+                        <% }); %>
+                    </div>
+                </section>
+            <% } %>
+        </div>
+    </main>
+    
+    <%- include('../partials/_footer') %>
+    <script src="/js/main.js"></script>
+    <script>
+        // Set minimum date to today
+        document.getElementById('date').min = new Date().toISOString().split('T')[0];
+    </script>
+</body>
+</html>
+
+
+

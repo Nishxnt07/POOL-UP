@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title || 'Create Ride - PoolUp' %></title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <%- include('../partials/_navbar') %>
+    
+    <main class="main-content">
+        <%- include('../partials/_flashMessages') %>
+        
+        <div class="container">
+            <h1><i class="fas fa-plus-circle"></i> Create New Ride</h1>
+            
+            <form action="/rides" method="POST" class="form-card">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="origin">Origin *</label>
+                        <input type="text" id="origin" name="origin" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="destination">Destination *</label>
+                        <input type="text" id="destination" name="destination" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="date">Date *</label>
+                        <input type="date" id="date" name="date" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="time">Time *</label>
+                        <input type="time" id="time" name="time" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="availableSeats">Available Seats *</label>
+                        <input type="number" id="availableSeats" name="availableSeats" min="1" max="10" value="4" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="baseFare">Base Fare (₹) *</label>
+                        <input type="number" id="baseFare" name="baseFare" min="0" step="0.01" value="50" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="distanceKm">Distance (km) *</label>
+                        <input type="number" id="distanceKm" name="distanceKm" min="0" step="0.1" value="10" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="routeDescription">Route Description</label>
+                    <textarea id="routeDescription" name="routeDescription" rows="3" placeholder="Optional: Describe your route or landmarks"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" name="isMicroTrip" value="true">
+                        Mark as micro-trip (short-distance, hyperlocal commute)
+                    </label>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Create Ride</button>
+                    <a href="/" class="btn btn-outline">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </main>
+    
+    <%- include('../partials/_footer') %>
+    <script src="/js/main.js"></script>
+    <script>
+        document.getElementById('date').min = new Date().toISOString().split('T')[0];
+    </script>
+</body>
+</html>
+
+
+
+

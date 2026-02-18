@@ -1,0 +1,24 @@
+<% if (success && Array.isArray(success) && success.length > 0) { %>
+    <div class="flash-messages">
+        <% success.forEach(msg => { %>
+            <div class="alert alert-success">
+                <i class="fas fa-check-circle"></i>
+                <%= msg %>
+            </div>
+        <% }); %>
+    </div>
+<% } %>
+
+<% if (error && Array.isArray(error) && error.length > 0) { %>
+    <div class="flash-messages">
+        <% error.forEach(msg => { %>
+            <div class="alert alert-error">
+                <i class="fas fa-exclamation-circle"></i>
+                <%= msg %>
+            </div>
+        <% }); %>
+    </div>
+<% } %>
+
+
+

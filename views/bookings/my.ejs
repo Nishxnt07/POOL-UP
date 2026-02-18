@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title || 'My Bookings - PoolUp' %></title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <%- include('../partials/_navbar') %>
+    
+    <main class="main-content">
+        <%- include('../partials/_flashMessages') %>
+        
+        <div class="container">
+            <h1><i class="fas fa-calendar-check"></i> My Bookings</h1>
+            
+            <% if (bookings && bookings.length > 0) { %>
+                <div class="bookings-list">
+                    <% bookings.forEach(booking => { %>
+                        <div class="booking-card">
+                            <div class="booking-header">
+                                <h3><%= booking.ride.origin %> → <%= booking.ride.destination %></h3>
+                                <span class="badge badge-<%= booking.status === 'confirmed' ? 'success' : booking.status === 'cancelled' ? 'danger' : 'warning' %>">
+                                    <%= booking.status %>
+                                </span>
+                            </div>
+                            <div class="booking-info">
+                                <p><i class="fas fa-calendar"></i> <%= new Date(booking.ride.date).toLocaleDateString() %> at <%= booking.ride.time %></p>
+                                <p><i class="fas fa-user"></i> Driver: <%= booking.ride.driver.name %></p>
+                                <p><i class="fas fa-chair"></i> <%= booking.seatsBooked %> seat(s)</p>
+                                <p><i class="fas fa-rupee-sign"></i> Total: ₹<%= booking.totalFare %></p>
+                            </div>
+                            <div class="booking-actions">
+                                <a href="/bookings/<%= booking._id %>" class="btn btn-outline">View Details</a>
+                                <% if (booking.status === 'pending' || booking.status === 'confirmed') { %>
+                                    <form action="/bookings/<%= booking._id %>/cancel" method="POST" class="inline-form" onsubmit="return confirm('Are you sure you want to cancel this booking?')">
+                                        <button type="submit" class="btn btn-danger">Cancel</button>
+                                    </form>
+                                <% } %>
+                            </div>
+                        </div>
+                    <% }); %>
+                </div>
+            <% } else { %>
+                <div class="no-results">
+                    <i class="fas fa-calendar-times"></i>
+                    <h2>No bookings yet</h2>
+                    <p>Start by searching for rides!</p>
+                    <a href="/rides/search" class="btn btn-primary">Find Rides</a>
+                </div>
+            <% } %>
+        </div>
+    </main>
+    
+    <%- include('../partials/_footer') %>
+    <script src="/js/main.js"></script>
+</body>
+</html>
+
+
+
+

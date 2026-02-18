@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title || 'Search Rides - PoolUp' %></title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <%- include('../partials/_navbar') %>
+    
+    <main class="main-content">
+        <%- include('../partials/_flashMessages') %>
+        
+        <div class="container">
+            <h1>Search Rides</h1>
+            
+            <div class="search-filters">
+                <form action="/rides/search" method="GET" class="filter-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="origin">From</label>
+                            <input type="text" id="origin" name="origin" value="<%= searchParams.origin || '' %>">
+                        </div>
+                        <div class="form-group">
+                            <label for="destination">To</label>
+                            <input type="text" id="destination" name="destination" value="<%= searchParams.destination || '' %>">
+                        </div>
+                        <div class="form-group">
+                            <label for="date">Date</label>
+                            <input type="date" id="date" name="date" value="<%= searchParams.date || '' %>">
+                        </div>
+                    </div>
+                    
+                    <% if (user) { %>
+                        <div class="social-filters">
+                            <h3>Social Matching</h3>
+                            <div class="filter-checkboxes">
+                                <label><input type="checkbox" name="sameWorkplace" value="true" <%= searchParams.sameWorkplace === 'true' ? 'checked' : '' %>> Same Workplace/College</label>
+                                <label><input type="checkbox" name="sameCommunity" value="true" <%= searchParams.sameCommunity === 'true' ? 'checked' : '' %>> Same Community</label>
+                                <label><input type="checkbox" name="sameLanguage" value="true" <%= searchParams.sameLanguage === 'true' ? 'checked' : '' %>> Same Language</label>
+                                <label><input type="checkbox" name="sameGender" value="true" <%= searchParams.sameGender === 'true' ? 'checked' : '' %>> Same Gender</label>
+                            </div>
+                        </div>
+                    <% } %>
+                    
+                    <div class="filter-actions">
+                        <label><input type="checkbox" name="microTripOnly" value="true" <%= searchParams.microTripOnly === 'true' ? 'checked' : '' %>> Show only micro-trips</label>
+                        <button type="submit" class="btn btn-primary">Search</button>
+                    </div>
+                </form>
+            </div>
+            
+            <div class="rides-results">
+                <% if (rides && rides.length > 0) { %>
+                    <h2>Found <%= rides.length %> ride(s)</h2>
+                    <div class="rides-list">
+                        <% rides.forEach(ride => { %>
+                            <div class="ride-card">
+                                <div class="ride-header">
+                                    <h3><%= ride.origin %> → <%= ride.destination %></h3>
+                                    <div class="ride-badges">
+                                        <% if (ride.isEvRide) { %>
+                                            <span class="badge badge-green"><i class="fas fa-leaf"></i> EV</span>
+                                        <% } %>
+                                        <% if (ride.isMicroTrip) { %>
+                                            <span class="badge badge-blue"><i class="fas fa-route"></i> Micro</span>
+                                        <% } %>
+                                        <% if (ride.driver.greenBadgeLevel !== 'none') { %>
+                                            <span class="badge badge-green"><i class="fas fa-certificate"></i> <%= ride.driver.greenBadgeLevel %></span>
+                                        <% } %>
+                                    </div>
+                                </div>
+                                
+                                <div class="ride-info">
+                                    <p><i class="fas fa-user"></i> Driver: <%= ride.driver.name %></p>
+                                    <p><i class="fas fa-calendar"></i> <%= new Date(ride.date).toLocaleDateString() %> at <%= ride.time %></p>
+                                    <p><i class="fas fa-rupee-sign"></i> ₹<%= ride.finalFarePerSeat %> per seat</p>
+                                    <p><i class="fas fa-chair"></i> <%= ride.availableSeatsNow || ride.availableSeats %> seat(s) available</p>
+                                    <p><i class="fas fa-star"></i> Reliability: <%= ride.driver.reliabilityScore.toFixed(1) %>/5.0</p>
+                                    
+                                    <% if (ride.socialMatch && ride.socialMatch.hasMatch) { %>
+                                        <div class="social-tags">
+                                            <% ride.socialMatch.tags.forEach(tag => { %>
+                                                <span class="tag tag-social"><i class="fas fa-check"></i> <%= tag %></span>
+                                            <% }); %>
+                                        </div>
+                                    <% } %>
+                                </div>
+                                
+                                <a href="/rides/<%= ride._id %>" class="btn btn-primary">View Details</a>
+                            </div>
+                        <% }); %>
+                    </div>
+                <% } else { %>
+                    <div class="no-results">
+                        <i class="fas fa-search"></i>
+                        <h2>No rides found</h2>
+                        <p>Try adjusting your search criteria or create a new ride.</p>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+    </main>
+    
+    <%- include('../partials/_footer') %>
+    <script src="/js/main.js"></script>
+</body>
+</html>
+
+
+
+
