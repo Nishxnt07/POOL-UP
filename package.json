@@ -9,6 +9,9 @@
     "seed": "node seed.js",
     "view-data": "node view-data.js"
   },
+  "engines": {
+    "node": ">=18.x"
+  },
   "keywords": ["carpooling", "ride-sharing", "sustainability"],
   "author": "",
   "license": "ISC",
